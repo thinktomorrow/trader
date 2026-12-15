@@ -4,9 +4,15 @@ Important changes will be notified in this file
 
 ## Unreleased
 
+## 2026-12-15 - 0.11.2
+
+- Added: `VariantLinksComposer` subclasses can override `resolvePropertySelections()` to customize the destination and
+  active state of variant property links.
+
 ## 2026-12-15 - 0.11.1
 
-- Added: `MissingVariants` subclasses can exclude taxa from the variant matrix and opt in to reporting missing values for a single taxonomy.
+- Added: `MissingVariants` subclasses can exclude taxa from the variant matrix and opt in to reporting missing values
+  for a single taxonomy.
 
 ## 2026-11-28 - 0.11.0
 

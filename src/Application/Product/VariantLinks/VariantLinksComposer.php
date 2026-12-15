@@ -73,24 +73,20 @@ class VariantLinksComposer
     private function composeLinksForEachVariantProperty(ProductDetail $productDetail, Product $product, Locale $locale): VariantLinks
     {
         $results = VariantLinks::empty();
+        $options = $productDetail->getProductVariantProperties();
+        $selections = $this->resolvePropertySelections($product, $productDetail, $options);
 
-        $currentVariantProperties = $productDetail->getVariantProperties();
+        foreach ($options as $prop) {
+            $selection = $selections[$prop->getTaxonId()];
 
-        // Merge all other variant properties with the current variant properties to create all possible combinations
-        foreach ($productDetail->getProductVariantProperties() as $prop) {
-
-            $mergedVariantProperties = $this->mergeWithVariantProperties($currentVariantProperties, $prop);
-
-            // Create the option link - Find a variant for this combination?
             $variantLink = $this->container->get(VariantLink::class)::fromVariantProperty(
                 $prop,
-                $this->findVariantByProperties($product, $mergedVariantProperties)
+                $selection['variant'],
             );
 
             $variantLink->setLocale($locale);
 
-            // If this option value also belongs to this current variant, we'll mark it as active
-            if (in_array($prop->getTaxonId(), array_map(fn (ProductTaxonItem|VariantTaxonItem $prop) => $prop->getTaxonId(), $currentVariantProperties))) {
+            if ($selection['active']) {
                 $variantLink->markActive();
             }
 
@@ -101,6 +97,31 @@ class VariantLinksComposer
         }
 
         return $results;
+    }
+
+    /**
+     * Resolve the destination and active state for every option in one pass so
+     * subclasses can share selection context across links. Use a null variant
+     * when an option has no destination; still return an entry for that option.
+     *
+     * @param  list<ProductTaxonItem>  $options
+     * @return array<string|int, array{variant: ?Variant, active: bool}> Selections keyed by taxon ID.
+     */
+    protected function resolvePropertySelections(Product $product, ProductDetail $detail, array $options): array
+    {
+        $currentVariantProperties = $detail->getVariantProperties();
+        $currentTaxonIds = array_map(fn (VariantTaxonItem $prop) => $prop->getTaxonId(), $currentVariantProperties);
+        $selections = [];
+
+        foreach ($options as $option) {
+            $mergedVariantProperties = $this->mergeWithVariantProperties($currentVariantProperties, $option);
+            $selections[$option->getTaxonId()] = [
+                'variant' => $this->findVariantByProperties($product, $mergedVariantProperties),
+                'active' => in_array($option->getTaxonId(), $currentTaxonIds),
+            ];
+        }
+
+        return $selections;
     }
 
     /**
