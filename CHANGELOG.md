@@ -4,6 +4,8 @@ Important changes will be notified in this file
 
 ## Unreleased
 
+- Added: `MissingVariants` subclasses can exclude taxa from the variant matrix and opt in to reporting missing values for a single taxonomy.
+
 ## 2026-11-28 - 0.11.0
 
 - Changed: checkout shipping labels use independent `show_on_checkout_shipping_label` and localized

@@ -6,6 +6,7 @@ namespace Tests\Acceptance\Product;
 
 use Tests\TestHelpers;
 use Thinktomorrow\Trader\Application\Product\VariantProperties\MissingVariants;
+use Thinktomorrow\Trader\Domain\Model\Taxon\Taxon;
 use Thinktomorrow\Trader\Domain\Model\Taxonomy\TaxonomyType;
 
 class MissingVariantsTest extends ProductContext
@@ -22,6 +23,41 @@ class MissingVariantsTest extends ProductContext
             $this->catalogContext->repos()->taxonomyRepository(),
             $this->catalogContext->repos()->taxonRepository(),
         );
+    }
+
+    public function test_it_can_exclude_taxons_and_report_a_missing_value_from_one_taxonomy(): void
+    {
+        $this->catalogContext->createTaxonomy('taxonomy-aaa', TaxonomyType::variant_property->value);
+        $this->catalogContext->createTaxonomy('finish', TaxonomyType::variant_property->value);
+        $available = $this->catalogContext->createTaxon();
+        $missing = $this->catalogContext->createTaxon('taxon-bbb');
+        $finish = $this->catalogContext->createTaxon('glossy', 'finish');
+
+        $product = $this->catalogContext->createProduct();
+        $productId = $product->productId->get();
+        $variantId = $product->getVariants()[0]->variantId->get();
+        $this->catalogContext->linkProductToTaxon($productId, $available->taxonId->get());
+        $this->catalogContext->linkProductToTaxon($productId, $missing->taxonId->get());
+        $this->catalogContext->linkVariantToTaxon($productId, $variantId, $available->taxonId->get());
+
+        $this->assertSame([], $this->missingOptionCombinations->get($product));
+
+        $this->catalogContext->linkProductToTaxon($productId, $finish->taxonId->get());
+
+        $missingVariants = new class($this->catalogContext->repos()->taxonomyRepository(), $this->catalogContext->repos()->taxonRepository()) extends MissingVariants
+        {
+            protected function includesTaxon(Taxon $taxon): bool
+            {
+                return $taxon->taxonomyId->get() !== 'finish';
+            }
+
+            protected function minimumTaxonomies(): int
+            {
+                return 1;
+            }
+        };
+
+        $this->assertSame([['taxonomy-aaa title nl: taxon-bbb title nl']], $missingVariants->getAsLabels($product));
     }
 
     public function test_it_can_check_missing_variants()

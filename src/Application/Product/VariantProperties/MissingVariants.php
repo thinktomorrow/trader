@@ -30,9 +30,11 @@ class MissingVariants
         $taxa = $this->taxonRepository->findMany(array_map(fn (VariantProperty $prop) => $prop->taxonId->get(), $product->getVariantProperties()));
 
         /** @var Collection<Collection<Taxon>> $groupedByTaxonomy */
-        $groupedByTaxonomy = collect($taxa)->groupBy(fn (Taxon $taxon) => $taxon->taxonomyId->get());
+        $groupedByTaxonomy = collect($taxa)
+            ->filter(fn (Taxon $taxon) => $this->includesTaxon($taxon))
+            ->groupBy(fn (Taxon $taxon) => $taxon->taxonomyId->get());
 
-        if (count($groupedByTaxonomy) < 2) {
+        if ($groupedByTaxonomy->isEmpty() || $groupedByTaxonomy->count() < $this->minimumTaxonomies()) {
             return [];
         }
 
@@ -89,11 +91,27 @@ class MissingVariants
         return $missingCombinations;
     }
 
+    /** Whether this selectable value contributes to the expected variant combinations. */
+    protected function includesTaxon(Taxon $taxon): bool
+    {
+        return true;
+    }
+
+    /** The minimum number of included taxonomies needed to report missing variants. */
+    protected function minimumTaxonomies(): int
+    {
+        return 2;
+    }
+
     private function createMatrix(Collection $groupedByTaxonomy): Collection
     {
         $firstTaxonomyId = $groupedByTaxonomy->keys()->first();
 
         $matrix = $groupedByTaxonomy->first()->map(fn ($prop) => $prop->taxonId->get());
+
+        if ($groupedByTaxonomy->count() === 1) {
+            return $matrix->map(fn (string $taxonId) => [$taxonId]);
+        }
 
         foreach ($groupedByTaxonomy as $taxonomyId => $productVariantProperties) {
             if ($firstTaxonomyId === $taxonomyId) {
