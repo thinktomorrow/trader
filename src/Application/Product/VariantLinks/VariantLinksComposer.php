@@ -129,7 +129,7 @@ class VariantLinksComposer
      * important that each option is only represented once. So a new option value will always replace
      * an option value with the same option reference.
      */
-    private function mergeWithVariantProperties(array $variantProperties, ProductTaxonItem $prop): array
+    protected function mergeWithVariantProperties(array $variantProperties, ProductTaxonItem $prop): array
     {
         $result = [];
 
@@ -142,7 +142,7 @@ class VariantLinksComposer
         return $result;
     }
 
-    private function findVariantByProperties(Product $product, array $variantProperties): ?Variant
+    protected function findVariantByProperties(Product $product, array $variantProperties): ?Variant
     {
         $taxonIds = array_map(fn (ProductTaxonItem|VariantTaxonItem $prop) => $prop->getTaxonId(), $variantProperties);
 
@@ -155,7 +155,7 @@ class VariantLinksComposer
         return null;
     }
 
-    private function hasExactVariantPropertiesMatch(Variant $variant, array $taxonIds): bool
+    protected function hasExactVariantPropertiesMatch(Variant $variant, array $taxonIds): bool
     {
         $variantTaxonIds = array_map(fn ($prop) => $prop->taxonId->get(), $variant->getVariantProperties());
 
