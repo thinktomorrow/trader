@@ -4,6 +4,10 @@ Important changes will be notified in this file
 
 ## Unreleased
 
+## 2026-12-16 - 0.11.3
+
+- Added: `VariantLinksComposer` subclasses can override `mergeWithVariantProperties()`,
+  `findVariantByProperties()` and `hasExactVariantPropertiesMatch()` to customize how variant links are resolved.
 - Added: `ProductDetail` can track the source of the displayed sale price and accept a candidate promo price only
   when it lowers the VAT-inclusive price. Product promo previews use that selected price and its discount key.
 - Changed: custom `ProductDetail` implementations must provide `getSaleDiscount()`, `considerSaleDiscount()`,
