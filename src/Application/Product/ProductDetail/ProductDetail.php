@@ -60,6 +60,20 @@ interface ProductDetail extends Stockable
 
     public function getSaleDiscountPrice(): ItemPrice;
 
+    /* Informative class that holds info on the sale price origin */
+    public function getSaleDiscount(): ?SaleDiscount;
+
+    /* Set the given SaleDiscount when it results in a better sale price than the default one */
+    public function considerSaleDiscount(SaleDiscount $candidate): bool;
+
+    /**
+     * The price shown to the visitor. This is usually the salePrice
+     * but can be manipulated to show possible promo prices as well
+     */
+    public function getDisplayedPrice(): ItemPrice;
+
+    public function getFormattedDisplayedPriceIncl(): string;
+
     public function getFormattedUnitPriceExcl(): string;
 
     public function getFormattedUnitPriceIncl(): string;

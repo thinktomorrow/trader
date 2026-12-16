@@ -19,17 +19,24 @@ final readonly class PromoPreviewProduct
         public Money $salePriceExcl,
         /** Amount added to the cart; zero when this product is already in it. */
         public int $quantityToAdd,
+
+        /** Discount that results in the given sale price - usually the default sale price system promo */
+        public ?string $saleDiscountKey = null,
     ) {}
 
     public static function fromProductDetail(ProductDetail $product, int $quantityToAdd): self
     {
+        $discount = $product->getSaleDiscount();
+        $unitPrice = $product->getUnitPrice();
+
         return new self(
             $product->getProductId(),
             $product->getVariantId(),
             array_map(fn ($taxon): string => $taxon->getTaxonId(), $product->getTaxa()),
-            $product->getUnitPrice()->getExcludingVat(),
-            $product->getSalePrice()->getExcludingVat(),
+            $unitPrice->getExcludingVat(),
+            ($discount?->resultingPrice ?? $unitPrice)->getExcludingVat(),
             $quantityToAdd,
+            $discount?->discountKey,
         );
     }
 
@@ -51,5 +58,17 @@ final readonly class PromoPreviewProduct
     public function isOnSale(): bool
     {
         return $this->salePriceExcl->lessThan($this->unitPriceExcl);
+    }
+
+    public function getSaleDiscountPercentage(): int
+    {
+        if (! $this->isOnSale() || $this->unitPriceExcl->isZero()) {
+            return 0;
+        }
+
+        $unitPrice = $this->unitPriceExcl->getAmount();
+        $salePrice = $this->salePriceExcl->getAmount();
+
+        return (int) round((($unitPrice - $salePrice) / $unitPrice) * 100);
     }
 }

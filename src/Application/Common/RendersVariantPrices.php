@@ -2,14 +2,18 @@
 
 namespace Thinktomorrow\Trader\Application\Common;
 
+use Thinktomorrow\Trader\Application\Product\ProductDetail\SaleDiscount;
 use Thinktomorrow\Trader\Domain\Common\Price\ItemPrice;
 use Thinktomorrow\Trader\Domain\Model\Product\Variant\VariantSalePrice;
 use Thinktomorrow\Trader\Domain\Model\Product\Variant\VariantUnitPrice;
+use Thinktomorrow\Trader\Domain\Model\Promo\Discounts\SalePriceSystemDiscount;
 
 trait RendersVariantPrices
 {
     use HasLocale;
     use RendersMoney;
+
+    private ?SaleDiscount $saleDiscount = null;
 
     protected VariantSalePrice $salePrice;
 
@@ -69,7 +73,7 @@ trait RendersVariantPrices
 
     public function onSale(): bool
     {
-        return $this->salePrice->getExcludingVat()->lessThan($this->unitPrice->getExcludingVat());
+        return $this->getSaleDiscount() !== null;
     }
 
     public function getFormattedSaleDiscountPriceExcl(): string
@@ -100,5 +104,49 @@ trait RendersVariantPrices
         $percentage = (($unitPrice - $salePrice) / $unitPrice) * 100;
 
         return round($percentage);
+    }
+
+    public function getSaleDiscount(): ?SaleDiscount
+    {
+        if ($this->saleDiscount !== null) {
+            return $this->saleDiscount;
+        }
+
+        return $this->getDefaultSalePriceDiscount();
+    }
+
+    private function getDefaultSalePriceDiscount(): ?SaleDiscount
+    {
+        $salePrice = $this->getSalePrice();
+
+        if (! $salePrice->getIncludingVat()->lessThan($this->getUnitPrice()->getIncludingVat())) {
+            return null;
+        }
+
+        return new SaleDiscount(SalePriceSystemDiscount::getMapKey(), $salePrice);
+    }
+
+    public function considerSaleDiscount(SaleDiscount $candidate): bool
+    {
+        $currentPrice = $this->getSaleDiscount()?->resultingPrice ?? $this->getUnitPrice();
+
+        // Keep the existing offer when the alternative does not lower what the shopper pays.
+        if (! $candidate->resultingPrice->getIncludingVat()->lessThan($currentPrice->getIncludingVat())) {
+            return false;
+        }
+
+        $this->saleDiscount = $candidate;
+
+        return true;
+    }
+
+    public function getDisplayedPrice(): ItemPrice
+    {
+        return $this->getSaleDiscount()?->resultingPrice ?? $this->getUnitPrice();
+    }
+
+    public function getFormattedDisplayedPriceIncl(): string
+    {
+        return $this->renderMoney($this->getDisplayedPrice()->getIncludingVat(), $this->getLocale());
     }
 }

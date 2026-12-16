@@ -8,11 +8,13 @@ use Money\Money;
 use PHPUnit\Framework\TestCase;
 use Thinktomorrow\Trader\Application\Cart\Read\CartLine;
 use Thinktomorrow\Trader\Application\Product\ProductDetail\ProductDetail;
+use Thinktomorrow\Trader\Application\Product\ProductDetail\SaleDiscount;
 use Thinktomorrow\Trader\Application\Product\Taxa\ProductTaxonItem;
 use Thinktomorrow\Trader\Application\Promo\Preview\PromoPreviewProduct;
 use Thinktomorrow\Trader\Domain\Model\Order\Line\PurchasableReference;
 use Thinktomorrow\Trader\Domain\Model\Product\Variant\VariantSalePrice;
 use Thinktomorrow\Trader\Domain\Model\Product\Variant\VariantUnitPrice;
+use Thinktomorrow\Trader\Domain\Model\Promo\Discounts\SalePriceSystemDiscount;
 
 final class PromoPreviewProductTest extends TestCase
 {
@@ -25,13 +27,18 @@ final class PromoPreviewProductTest extends TestCase
         $product->method('getVariantId')->willReturn('variant-1');
         $product->method('getTaxa')->willReturn([$taxon]);
         $product->method('getUnitPrice')->willReturn(VariantUnitPrice::fromScalars('10000', '21', false));
-        $product->method('getSalePrice')->willReturn(VariantSalePrice::fromScalars('9000', '21', false));
+        $product->method('getSaleDiscount')->willReturn(new SaleDiscount(
+            SalePriceSystemDiscount::getMapKey(),
+            VariantSalePrice::fromScalars('9000', '21', false),
+        ));
 
         $preview = PromoPreviewProduct::fromProductDetail($product, 2);
 
         $this->assertSame('variant-1', $preview->variantId);
         $this->assertSame(['taxon-1'], $preview->taxonIds);
         $this->assertTrue($preview->isOnSale());
+        $this->assertSame(SalePriceSystemDiscount::getMapKey(), $preview->saleDiscountKey);
+        $this->assertSame(10, $preview->getSaleDiscountPercentage());
         $this->assertSame(2, $preview->quantityToAdd);
     }
 

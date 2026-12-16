@@ -8,6 +8,7 @@ use Money\Money;
 use PHPUnit\Framework\TestCase;
 use Thinktomorrow\Trader\Application\Cart\Read\Cart;
 use Thinktomorrow\Trader\Application\Product\ProductDetail\ProductDetail;
+use Thinktomorrow\Trader\Application\Product\ProductDetail\SaleDiscount;
 use Thinktomorrow\Trader\Application\Promo\ApplicableConditions\ApplicableConditionFactory;
 use Thinktomorrow\Trader\Application\Promo\ApplicableConditions\MinimumAmountCondition;
 use Thinktomorrow\Trader\Application\Promo\ApplicableConditions\MinimumLinesQuantityCondition;
@@ -49,7 +50,6 @@ final class FindPromoSuggestionsForProductTest extends TestCase
         $repository->method('getAvailablePromos')->willReturn([$automatic, $coupon, $hidden, $minimum]);
         $product = $this->createMock(ProductDetail::class);
         $product->method('isAvailable')->willReturn(true);
-        $product->method('getSalePrice')->willReturn(VariantSalePrice::fromScalars('10000', '21', false));
         $product->method('getUnitPrice')->willReturn(VariantUnitPrice::fromScalars('10000', '21', false));
 
         $query = new FindPromoSuggestionsForProduct($repository, $this->discountFactory());
@@ -77,7 +77,6 @@ final class FindPromoSuggestionsForProductTest extends TestCase
         $repository->method('getAvailablePromos')->willReturn([$promo]);
         $product = $this->createMock(ProductDetail::class);
         $product->method('isAvailable')->willReturn(true);
-        $product->method('getSalePrice')->willReturn(VariantSalePrice::fromScalars('10000', '21', false));
         $product->method('getUnitPrice')->willReturn(VariantUnitPrice::fromScalars('10000', '21', false));
         $cart = $this->createMock(Cart::class);
         $cart->method('getSubtotalExcl')->willReturn(Money::EUR(10000));
@@ -104,7 +103,6 @@ final class FindPromoSuggestionsForProductTest extends TestCase
         $repository->method('getAvailablePromos')->willReturn([$promo]);
         $product = $this->createMock(ProductDetail::class);
         $product->method('isAvailable')->willReturn(true);
-        $product->method('getSalePrice')->willReturn(VariantSalePrice::fromScalars('10000', '21', false));
         $product->method('getUnitPrice')->willReturn(VariantUnitPrice::fromScalars('10000', '21', false));
 
         $query = new FindPromoSuggestionsForProduct($repository, $this->discountFactory());
@@ -122,7 +120,6 @@ final class FindPromoSuggestionsForProductTest extends TestCase
         $repository->method('getAvailablePromos')->willReturn([$promo]);
         $product = $this->createMock(ProductDetail::class);
         $product->method('isAvailable')->willReturn(true);
-        $product->method('getSalePrice')->willReturn(VariantSalePrice::fromScalars('10000', '21', false));
         $product->method('getUnitPrice')->willReturn(VariantUnitPrice::fromScalars('10000', '21', false));
         $query = new FindPromoSuggestionsForProduct($repository, $this->discountFactory());
 
@@ -158,7 +155,6 @@ final class FindPromoSuggestionsForProductTest extends TestCase
         $repository->method('getAvailablePromos')->willReturn([$promo]);
         $product = $this->createMock(ProductDetail::class);
         $product->method('isAvailable')->willReturn(true);
-        $product->method('getSalePrice')->willReturn(VariantSalePrice::fromScalars('10000', '21', false));
         $product->method('getUnitPrice')->willReturn(VariantUnitPrice::fromScalars('10000', '21', false));
         $query = new FindPromoSuggestionsForProduct($repository, $this->discountFactory());
 
@@ -186,7 +182,6 @@ final class FindPromoSuggestionsForProductTest extends TestCase
         $repository->method('getAvailablePromos')->willReturn([$promo]);
         $product = $this->createMock(ProductDetail::class);
         $product->method('isAvailable')->willReturn(true);
-        $product->method('getSalePrice')->willReturn(VariantSalePrice::fromScalars('10000', '21', false));
         $product->method('getUnitPrice')->willReturn(VariantUnitPrice::fromScalars('10000', '21', false));
         $cart = $this->createMock(Cart::class);
         $cart->method('getSubtotalExcl')->willReturn(Money::EUR(5000));
@@ -204,7 +199,6 @@ final class FindPromoSuggestionsForProductTest extends TestCase
         $repository->method('getAvailablePromos')->willReturn([$promo]);
         $product = $this->createMock(ProductDetail::class);
         $product->method('isAvailable')->willReturn(true);
-        $product->method('getSalePrice')->willReturn(VariantSalePrice::fromScalars('0', '21', false));
         $product->method('getUnitPrice')->willReturn(VariantUnitPrice::fromScalars('0', '21', false));
 
         $this->assertTrue((new FindPromoSuggestionsForProduct($repository, $this->discountFactory()))
@@ -225,7 +219,10 @@ final class FindPromoSuggestionsForProductTest extends TestCase
         $repository->method('getAvailablePromos')->willReturn([$promo]);
         $product = $this->createMock(ProductDetail::class);
         $product->method('isAvailable')->willReturn(true);
-        $product->method('getSalePrice')->willReturn(VariantSalePrice::fromScalars('8000', '21', false));
+        $product->method('getSaleDiscount')->willReturn(new SaleDiscount(
+            SalePriceSystemDiscount::getMapKey(),
+            VariantSalePrice::fromScalars('8000', '21', false),
+        ));
         $product->method('getUnitPrice')->willReturn(VariantUnitPrice::fromScalars('10000', '21', false));
 
         $query = new FindPromoSuggestionsForProduct($repository, $this->discountFactory());

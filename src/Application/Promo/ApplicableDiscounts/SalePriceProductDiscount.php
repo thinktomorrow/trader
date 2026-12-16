@@ -57,7 +57,9 @@ class SalePriceProductDiscount extends BaseApplicableDiscount implements Product
     /** Only a product with a sale price is relevant to this line discount. */
     protected function isPreviewRelevant(PromoPreviewProduct|Cart|ShippingProfileForCart|PaymentMethodForCart $subject): bool
     {
-        return $subject instanceof PromoPreviewProduct && $subject->isOnSale();
+        return $subject instanceof PromoPreviewProduct
+            && $subject->isOnSale()
+            && ($subject->saleDiscountKey === null || $subject->saleDiscountKey === self::getMapKey());
     }
 
     public function isApplicable(Order $order, DiscountableItem $discountable): bool

@@ -4,6 +4,11 @@ Important changes will be notified in this file
 
 ## Unreleased
 
+- Added: `ProductDetail` can track the source of the displayed sale price and accept a candidate promo price only
+  when it lowers the VAT-inclusive price. Product promo previews use that selected price and its discount key.
+- Changed: custom `ProductDetail` implementations must provide `getSaleDiscount()`, `considerSaleDiscount()`,
+  `getDisplayedPrice()` and `getFormattedDisplayedPriceIncl()`. Use `RendersVariantPrices` for the default behavior.
+
 ## 2026-12-15 - 0.11.2
 
 - Added: `VariantLinksComposer` subclasses can override `resolvePropertySelections()` to customize the destination and
