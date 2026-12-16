@@ -19,24 +19,44 @@ final readonly class PromoSuggestion
         public ?string $cartShippingLabelDescription = null,
     ) {}
 
-    public static function fromPromo(Promo $promo, Discount $discount, string $locale): self
+    /** @param array<string, string> $placeholders */
+    public static function fromPromo(Promo $promo, Discount $discount, string $locale, array $placeholders = []): self
     {
         return new self(
             $promo->promoId->get(),
             $discount->getDiscountId()->get(),
             $discount::getMapKey(),
-            self::localizedText($promo, 'pdp_description', $locale),
-            self::localizedText($promo, 'product_badge_text', $locale),
-            self::localizedText($promo, 'cart_description', $locale),
-            self::localizedText($promo, 'cart_shipping_label_description', $locale),
+            self::localizedText($promo, 'pdp_description', $locale, $placeholders),
+            self::localizedText($promo, 'product_badge_text', $locale, $placeholders),
+            self::localizedText($promo, 'cart_description', $locale, $placeholders),
+            self::localizedText($promo, 'cart_shipping_label_description', $locale, $placeholders),
         );
     }
 
-    private static function localizedText(Promo $promo, string $key, string $locale): ?string
+    /** @param array<string, string> $placeholders */
+    private static function localizedText(Promo $promo, string $key, string $locale, array $placeholders): ?string
     {
         $value = $promo->getData($key);
-        $value = is_array($value) ? ($value[$locale] ?? $value[explode('_', $locale)[0]] ?? null) : $value;
+        $value = is_array($value)
+            ? ($value[$locale] ?? $value[explode('_', $locale)[0]] ?? null)
+            : $value;
 
-        return is_string($value) && trim($value) !== '' ? $value : null;
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        preg_match_all('/(?<![\w:]):([a-z][a-z0-9_]*)\b/i', $value, $matches);
+
+        $replacements = [];
+
+        foreach ($matches[1] as $placeholder) {
+            if (! isset($placeholders[$placeholder])) {
+                return null;
+            }
+
+            $replacements[':'.$placeholder] = $placeholders[$placeholder];
+        }
+
+        return strtr($value, $replacements);
     }
 }

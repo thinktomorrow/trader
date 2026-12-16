@@ -8,6 +8,10 @@ Important changes will be notified in this file
   when it lowers the VAT-inclusive price. Product promo previews use that selected price and its discount key.
 - Changed: custom `ProductDetail` implementations must provide `getSaleDiscount()`, `considerSaleDiscount()`,
   `getDisplayedPrice()` and `getFormattedDisplayedPriceIncl()`. Use `RendersVariantPrices` for the default behavior.
+- Added: localized product promo text supports `:percentage` for sale-price and percentage-off subtotal discounts.
+  Promo text with an unresolved placeholder is hidden.
+- Changed: custom `ApplicableDiscount` implementations that do not extend `BaseApplicableDiscount` must provide
+  `promoPreviewPercentage()`. Return `null` when the preview cannot advertise a percentage.
 
 ## 2026-12-15 - 0.11.2
 

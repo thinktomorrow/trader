@@ -110,6 +110,11 @@ abstract class BaseApplicableDiscount
         return $status;
     }
 
+    public function promoPreviewPercentage(PromoPreviewProduct|Cart|ShippingProfileForCart|PaymentMethodForCart $subject, ?Cart $cart): ?string
+    {
+        return null;
+    }
+
     /**
      * First filter for whether this suggestion subject can be relevant to the
      * discount. This does not check conditions or whether the discount is applied.

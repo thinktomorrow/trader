@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Thinktomorrow\Trader\Application\Promo\ApplicableDiscounts;
 
+use Thinktomorrow\Trader\Application\Cart\PaymentMethod\PaymentMethodForCart;
+use Thinktomorrow\Trader\Application\Cart\Read\Cart;
+use Thinktomorrow\Trader\Application\Cart\ShippingProfile\ShippingProfileForCart;
+use Thinktomorrow\Trader\Application\Promo\Preview\PromoPreviewProduct;
 use Thinktomorrow\Trader\Application\VatRate\Allocator\VatAllocator;
 use Thinktomorrow\Trader\Domain\Common\Cash\Cash;
 use Thinktomorrow\Trader\Domain\Common\Cash\Percentage;
@@ -36,6 +40,11 @@ class PercentageOffOrderSubtotalDiscount extends BaseApplicableDiscount implemen
         }
 
         return parent::isApplicable($order, $discountable);
+    }
+
+    public function promoPreviewPercentage(PromoPreviewProduct|Cart|ShippingProfileForCart|PaymentMethodForCart $subject, ?Cart $cart): ?string
+    {
+        return $this->percentage->get();
     }
 
     public function getDiscountPrice(Order $order, DiscountableItem $discountable): DiscountPrice

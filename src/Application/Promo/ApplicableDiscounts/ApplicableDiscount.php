@@ -34,4 +34,7 @@ interface ApplicableDiscount extends Mappable
      * It does not mean the discount was actually applied.
      */
     public function promoPreviewStatus(PromoPreviewProduct|Cart|ShippingProfileForCart|PaymentMethodForCart $subject, ?Cart $cart): PromoPreviewStatus;
+
+    /** The percentage this discount can advertise in this preview, if known. */
+    public function promoPreviewPercentage(PromoPreviewProduct|Cart|ShippingProfileForCart|PaymentMethodForCart $subject, ?Cart $cart): ?string;
 }

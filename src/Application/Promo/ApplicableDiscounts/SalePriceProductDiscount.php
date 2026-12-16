@@ -54,6 +54,15 @@ class SalePriceProductDiscount extends BaseApplicableDiscount implements Product
         return false;
     }
 
+    public function promoPreviewPercentage(PromoPreviewProduct|Cart|ShippingProfileForCart|PaymentMethodForCart $subject, ?Cart $cart): ?string
+    {
+        if (! $subject instanceof PromoPreviewProduct || ! $subject->isOnSale()) {
+            return null;
+        }
+
+        return (string) $subject->getSaleDiscountPercentage();
+    }
+
     /** Only a product with a sale price is relevant to this line discount. */
     protected function isPreviewRelevant(PromoPreviewProduct|Cart|ShippingProfileForCart|PaymentMethodForCart $subject): bool
     {

@@ -88,16 +88,21 @@ final class FindPromoSuggestionsForProduct
                     continue;
                 }
 
-                $status = $this->discountFactory->forDiscount($promo, $discount)->promoPreviewStatus($subject, $cart);
+                $applicableDiscount = $this->discountFactory->forDiscount($promo, $discount);
+
+                $status = $applicableDiscount->promoPreviewStatus($subject, $cart);
 
                 if ($status === PromoPreviewStatus::Irrelevant) {
                     continue;
                 }
 
+                $percentage = $applicableDiscount->promoPreviewPercentage($subject, $cart);
+                $placeholders = $percentage === null ? [] : ['percentage' => $percentage];
+
                 $candidates->push([
                     'promo' => $promo,
                     'status' => $status,
-                    'suggestion' => PromoSuggestion::fromPromo($promo, $discount, $locale),
+                    'suggestion' => PromoSuggestion::fromPromo($promo, $discount, $locale, $placeholders),
                 ]);
             }
         }
