@@ -15,16 +15,21 @@ final class FindAppliedPromoBadgesForCartLine
     /** @return Collection<int, PromoSuggestion> */
     public function get(CartLine $line, string $locale): Collection
     {
-        $appliedIds = collect($line->getDiscounts())
-            ->map(fn ($discount): ?string => $discount->getData('promo_discount_id'))
-            ->filter()
-            ->all();
+        $appliedDiscountsById = [];
 
-        if ($appliedIds === []) {
-            return collect();
+        foreach ($line->getDiscounts() as $appliedDiscount) {
+            $discountId = $appliedDiscount->getData('promo_discount_id');
+
+            if ($discountId) {
+                $appliedDiscountsById[$discountId] = $appliedDiscount;
+            }
         }
 
         $badges = collect();
+
+        if ($appliedDiscountsById === []) {
+            return $badges;
+        }
 
         foreach ($this->promoRepository->getAvailablePromos() as $promo) {
             if (! $promo->getData('show_on_cart_line', false)) {
@@ -32,9 +37,16 @@ final class FindAppliedPromoBadgesForCartLine
             }
 
             foreach ($promo->getDiscounts() as $discount) {
-                if (in_array($discount->getDiscountId()->get(), $appliedIds, true)) {
-                    $badges->push(PromoSuggestion::fromPromo($promo, $discount, $locale));
+                $appliedDiscount = $appliedDiscountsById[$discount->getDiscountId()->get()] ?? null;
+
+                if ($appliedDiscount === null) {
+                    continue;
                 }
+
+                // Each badge shows the percentage of its own applied discount.
+                $badges->push(PromoSuggestion::fromPromo($promo, $discount, $locale, [
+                    'percentage' => (string) round((float) $appliedDiscount->getPercentage(), 2),
+                ]));
             }
         }
 

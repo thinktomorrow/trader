@@ -10,6 +10,7 @@ use Thinktomorrow\Trader\Domain\Common\Cash\Cash;
 use Thinktomorrow\Trader\Domain\Common\Locale;
 use Thinktomorrow\Trader\Domain\Model\Order\Line\Personalisations\LinePersonalisation;
 use Thinktomorrow\Trader\Domain\Model\Order\Line\Personalisations\LinePersonalisationId;
+use Thinktomorrow\Trader\Domain\Model\Order\Line\Quantity;
 use Thinktomorrow\Trader\Domain\Model\Order\State\DefaultOrderState;
 use Thinktomorrow\Trader\Domain\Model\Product\Personalisation\PersonalisationId;
 use Thinktomorrow\Trader\Domain\Model\Product\Personalisation\PersonalisationType;
@@ -33,6 +34,24 @@ final class CartRepositoryTest extends TestCase
             );
             $this->assertEquals($order->getShippingCostIncl(), $cart->getShipping()->getTotalPriceIncl());
             $this->assertEquals($order->getPaymentCostIncl(), $cart->getPayment()->getTotalPriceIncl());
+        }
+    }
+
+    public function test_line_discount_percentage_is_independent_of_quantity(): void
+    {
+        foreach (OrderContext::drivers() as $orderContext) {
+            $order = $orderContext->createDefaultOrder();
+            $line = $order->getLines()[0];
+            $line->updateQuantity(Quantity::fromInt(3));
+            $line->addDiscount($orderContext->createLineDiscount($order->orderId->get(), $line->lineId->get(), 'unit-discount', [
+                'promo_id' => null,
+                'promo_discount_id' => null,
+            ]));
+            $orderContext->saveOrder($order);
+
+            $discount = $orderContext->findCart($order->orderId)->getLines()[0]->getDiscounts()[0];
+
+            $this->assertEqualsWithDelta(1500 / (int) $line->getUnitPrice()->getExcludingVat()->getAmount(), (float) $discount->getPercentage(), 0.01);
         }
     }
 

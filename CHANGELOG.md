@@ -12,6 +12,8 @@ Important changes will be notified in this file
   Promo text with an unresolved placeholder is hidden.
 - Changed: custom `ApplicableDiscount` implementations that do not extend `BaseApplicableDiscount` must provide
   `promoPreviewPercentage()`. Return `null` when the preview cannot advertise a percentage.
+- Fixed: cart-line promo badges fill `:percentage` with their own applied discount percentage, calculated
+  against the unit price so it stays the same when the line quantity changes.
 
 ## 2026-12-15 - 0.11.2
 

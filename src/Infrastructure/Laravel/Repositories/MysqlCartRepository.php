@@ -70,7 +70,7 @@ final class MysqlCartRepository implements CartRepository
             ]),
             $orderState,
             array_map(fn (Discount $discount) => $this->container->get(CartDiscount::class)::fromMappedData(array_merge($discount->getMappedData(), [
-                'percentage' => $discount->getPercentage($line->getSubtotal()->getExcludingVat()),
+                'percentage' => $discount->getPercentage($line->getUnitPrice()->getExcludingVat()),
             ]), $orderState), $line->getDiscounts()),
             array_map(fn (LinePersonalisation $linePersonalisation) => $this->container->get(CartLinePersonalisation::class)::fromMappedData(array_merge($linePersonalisation->getMappedData(), [
                 //

@@ -64,7 +64,7 @@ final class InMemoryCartRepository implements CartRepository, InMemoryRepository
             ]),
             $orderState,
             array_map(fn (Discount $discount) => DefaultCartDiscount::fromMappedData(array_merge($discount->getMappedData(), [
-                'percentage' => $discount->getPercentage($line->getSubtotal()->getExcludingVat()),
+                'percentage' => $discount->getPercentage($line->getUnitPrice()->getExcludingVat()),
             ]), $orderState), $line->getDiscounts()),
             array_map(fn (LinePersonalisation $linePersonalisation) => DefaultCartLinePersonalisation::fromMappedData(array_merge($linePersonalisation->getMappedData(), [
                 //
