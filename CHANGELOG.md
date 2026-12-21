@@ -4,6 +4,8 @@ Important changes will be notified in this file
 
 ## Unreleased
 
+## 2026-12-21 - 0.11.4
+
 - Fixed: Saving order no longer erases order logs that might have occurred during object retrieval and save.
 
 ## 2026-12-16 - 0.11.3
