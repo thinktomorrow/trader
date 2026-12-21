@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Infrastructure\Repositories;
 
+use DateTime;
 use Illuminate\Support\Facades\DB;
 use Money\Money;
 use Tests\Infrastructure\TestCase;
@@ -13,6 +14,7 @@ use Thinktomorrow\Trader\Domain\Common\Price\DefaultServicePrice;
 use Thinktomorrow\Trader\Domain\Common\Price\TaxMode;
 use Thinktomorrow\Trader\Domain\Common\Vat\VatPercentage;
 use Thinktomorrow\Trader\Domain\Model\Order\Exceptions\CouldNotFindOrder;
+use Thinktomorrow\Trader\Domain\Model\Order\OrderEvent\OrderEvent;
 use Thinktomorrow\Trader\Domain\Model\Order\OrderId;
 use Thinktomorrow\Trader\Domain\Model\Order\OrderReference;
 use Thinktomorrow\Trader\Domain\Model\Order\Shipping\ShippingId;
@@ -36,6 +38,34 @@ final class OrderRepositoryTest extends TestCase
 
             $this->assertEquals($order, $repository->find($order->orderId));
         }
+    }
+
+    public function test_saving_a_previously_loaded_order_preserves_new_log_entries(): void
+    {
+        $orderContext = OrderContext::laravel();
+        $order = $orderContext->createOrder();
+        $repository = $orderContext->repos()->orderRepository();
+
+        $olderOrder = $repository->find($order->orderId);
+        $newerOrder = $repository->find($order->orderId);
+        $entryId = $repository->nextLogEntryReference();
+
+        $newerOrder->addLogEntry(OrderEvent::create(
+            $entryId,
+            'order_note_added',
+            new DateTime,
+            ['note' => 'Checked by the merchant.'],
+        ));
+        $repository->save($newerOrder);
+
+        $repository->save($olderOrder);
+
+        $savedOrder = $repository->find($order->orderId);
+
+        $this->assertContains($entryId->get(), array_map(
+            static fn (OrderEvent $event): string => $event->orderEventId->get(),
+            $savedOrder->getOrderEvents(),
+        ));
     }
 
     public function test_it_can_delete_an_order()

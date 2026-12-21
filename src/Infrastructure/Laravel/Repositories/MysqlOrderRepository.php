@@ -309,13 +309,7 @@ class MysqlOrderRepository implements InvoiceRepository, OrderRepository
 
     private function upsertEvents(Order $order): void
     {
-        $orderEventIds = array_map(fn ($orderEvent) => $orderEvent->orderEventId->get(), $order->getOrderEvents());
-
-        DB::table(static::$orderEventsTable)
-            ->where('order_id', $order->orderId->get())
-            ->whereNotIn('entry_id', $orderEventIds)
-            ->delete();
-
+        // An older order snapshot may not contain log entries added since it was loaded.
         foreach ($order->getChildEntities()[OrderEvent::class] as $orderEventState) {
             DB::table(static::$orderEventsTable)
                 ->updateOrInsert([
